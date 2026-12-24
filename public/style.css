@@ -213,3 +213,22 @@ dialog:has(#libraryPanel){width:min(750px,94vw)}
 .variants button{width:32px;height:32px;font-size:24px;border:1px solid var(--border);border-radius:50%;padding-bottom:3px}
 .widget iframe{display:block;border:0;width:100%;height:min(525px,64dvh)}
 @media(max-width:510px){.widget iframe{height:min(460px,62dvh)}.onlineNav{font-size:12px}}
+
+#offline{border-radius:20px;padding:0 14px;background:#eef0ff;color:#3547da;font-size:14px;white-space:nowrap}
+#offline.saved{color:#09634c;background:#e5f7ef}
+#offline:hover{filter:brightness(.96)}
+#offline svg{width:18px;height:18px;stroke-width:2.3}
+.storage{background:var(--soft);border:1px solid var(--border);padding:17px;border-radius:15px}
+.storage p{margin:0;color:var(--ink);font-weight:550}
+.storage progress{display:block;accent-color:var(--blue);width:100%;height:10px;margin-top:12px}
+#saveLibrary{color:white;background:var(--blue);width:100%;border-radius:11px;height:46px;margin-top:15px}
+@media(max-width:760px){
+  #offline{width:auto;min-height:34px;padding:0 9px;gap:4px}
+  #offline span{display:inline;font-size:12px}
+  #offline svg{width:15px;height:15px}
+  nav{gap:5px}
+}
+@media(max-width:365px){
+  #offline span{display:none}
+  #offline svg{width:20px;height:20px}
+}

@@ -2,7 +2,13 @@
 
 A personal, noncommercial English-to-ASL clip player. It includes 2,913 distinct silent videos of human signers (2,147 words, 629 phrases, 111 numbers and 26 letters), thumbnails, a manifest, and a local font. Playback and mapping work offline.
 
-## Run
+## Use offline
+
+**On a computer**, download **Signflow-Offline.zip** from [Releases](../../releases) and extract the entire archive. Open **Signflow.html** in a modern browser with H.264 support. Keep the **Media** folder next to it. You can move the entire folder to a USB drive. This edition requires no server or installation and omits SignASL lookup.
+
+**On a phone or tablet**, open the hosted app over HTTPS while online. In Safari choose Share → Add to Home Screen. In Chrome use the menu → Install app or Add to Home screen. Open the new icon, tap **Save offline** (the download icon on narrow screens), then **Save library**. Leave the app open until **Offline ready** appears. You can pause and resume the roughly 320 MB download. Test it in airplane mode before traveling. Clearing site data or running out of space can remove saved files. Use the same installed app or browser profile each time.
+
+## Run from source
 
 Use Node.js 18+ and a modern browser with H.264 MP4 support. From the folder containing this README, run
 
@@ -10,11 +16,17 @@ Use Node.js 18+ and a modern browser with H.264 MP4 support. From the folder con
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000). No package installation, API key, database or FFmpeg is needed to run the app. The included static server supports byte ranges and listens on all interfaces. Set `PORT` to change its port. You can also serve the contents of `public/` from a static HTTP server for offline playback. The optional SignASL lookup needs the included Node server and internet access. Opening the HTML file directly can block module and manifest loading.
+Open [localhost:3000](http://localhost:3000). No package installation, API key, database or FFmpeg is needed to run the app. The included static server supports byte ranges and listens on all interfaces. Set `PORT` to change its port. The optional SignASL lookup needs the included Node server and internet access. The installable app needs HTTPS or localhost and the server’s offline download routes. Use the portable build to open files directly.
 
 Try **We visited a museum two weeks ago.** or **My sister rides a bicycle.** Select Translate or press Ctrl/⌘ + Enter. Select any gloss to play from it. The top-left video label links to the current source entry. **Clips by ASL Signbank** shows all entries for the current sequence. The last 20 translations stay in tab memory until cleared or reloaded. The app makes no external requests during translation or playback.
 
-Run `npm test` to check mapping, fallbacks, search, the online lookup parser, manifest consistency and duplicate media. Tests run offline.
+Run `npm test` to check mapping, fallbacks, search, the online lookup parser, manifest consistency, duplicate media, byte ranges and every packed video and thumbnail. Tests run offline.
+
+### Build the portable folder
+
+Run `npm ci` and `npm run portable` from the project directory. The build uses esbuild to bundle the scripts and embeds the catalogue, styles, poster, logo and font in `dist/Signflow/Signflow.html`. Zip the entire `dist/Signflow` folder for distribution. Only the build needs development dependencies.
+
+For the installed app, `packs.js` groups 24 signs per download. The service worker reads byte ranges from each saved group, so the same video player can seek offline. When you change the site, bump `SHELL_CACHE` in `public/offline-config.js` and update the file list if needed. When changing clips, thumbnails or group layout, also increment the media cache and both media URL versions, restart the server and save the new library. Rebuild the portable folder separately.
 
 ## Find more signs
 

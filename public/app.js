@@ -1,9 +1,11 @@
+import { setupOffline } from './offline.js';
 import { showOnline } from './online.js';
 import { indexLibrary, openLibrary } from './library.js';
 import { translate } from './translate.js';
 import { icon } from './icons.js';
 import { SequencePlayer } from './player.js';
 
+const portable = Boolean(document.getElementById('catalogue'));
 const $ = id => document.getElementById(id);
 const input = $('input'), seek = $('seek'), strip = $('tokens'), modal = document.querySelector('dialog');
 document.querySelectorAll('[data-icon]').forEach(i => i.outerHTML = icon(i.dataset.icon));
@@ -113,13 +115,16 @@ function update() {
   const details = [];
   if (result.spelled.length) details.push('Fingerspelled · ' + result.spelled.join(', '));
   if (result.missing.length) details.push('No clip for ' + result.missing.join(' '));
-  if (player.failed.size) details.push('Unavailable clips · ' + [...player.failed].join(', '));
+  if (player.failed.size) {
+    details.push('Unavailable clips · ' + [...player.failed].join(', '));
+    if (portable) details.push('Extract the entire ZIP and keep Media beside Signflow.html.');
+  }
   const note = $('details');
   const summary = details.join('   /   ');
   if (note.dataset.summary !== summary) {
     note.dataset.summary = summary;
     note.textContent = summary;
-    for (const term of new Set(result.spelled)) {
+    if (!portable && navigator.onLine) for (const term of new Set(result.spelled)) {
       if (term.length > 64) continue;
       const button = makeButton('Find ' + term + ' on SignASL', () => online(term));
       button.className = 'onlineSearch';
@@ -239,14 +244,16 @@ function browse(query = '') {
   openLibrary(library, show, (name, key) => {
     modal.close();
     build(name, true, key);
-  }, online, query);
+  }, portable || !navigator.onLine ? null : online, query);
 }
 $('help').onclick = () => {
   show('How it works', `<p><strong>Enter English.</strong> Select Translate or press Ctrl/⌘ + Enter. Common contractions are expanded and words like “the” and “are” may be dropped. Some phrases, such as “thank you”, use a single sign.</p>
     <p><strong>Follow the signs.</strong> The uppercase labels are glosses, short names for individual signs. Select a sign to play from there. Unrecognized words use separate letter clips marked FS. The sign for a word can vary with context.</p>
     <p><strong>Control playback.</strong> Use the space bar to play or pause outside of controls. Drag the timeline to seek, change speed with 1× or loop the sequence.</p>
     <p><strong>Limitations.</strong> The sequence generally follows English word order. Isolated signs from different people cannot convey all ASL grammar, facial cues or transitions. Check meanings with a fluent signer before relying on them.</p>
-    <p>Translation and playback stay local. For more examples, search the library and choose SignASL online. Only that lookup term is sent to the dictionary. Its embedded videos play separately.</p>`);
+    <p>Translation and playback stay local. ${portable
+      ? 'Keep Signflow.html and its Media folder together. Only external credit links need internet access.'
+      : 'For more examples when connected, search the library and choose SignASL online. Only that lookup term is sent to the dictionary. Its embedded videos play separately.'}</p>`);
 };
 $('sources').onclick = () => {
   show('Clip sources', `<p>Video and stills from <a href="https://aslsignbank.haskins.yale.edu/about/conditions/" target="_blank" rel="noopener">ASL Signbank</a> (ASL Signbank, 2026), an annotation resource. The original recordings were trimmed, muted and re-encoded. Clips, stills and sequences are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> for noncommercial use.</p>
@@ -268,11 +275,19 @@ $('sources').onclick = () => {
   }
   if (!list.childElementCount) list.textContent = 'No signs selected.';
 };
-try {
-  clips = await (await fetch('clips.json')).json();
-  build(input.value, false);
-} catch (e) {
-  console.error(e);
-  $('notice').textContent = 'Library unavailable. Start the local server and reload.';
-  $('library').disabled = true;
+async function start() {
+  try {
+    clips = portable
+      ? JSON.parse(document.getElementById('catalogue').textContent)
+      : await (await fetch('clips.json')).json();
+    build(input.value, false);
+    setupOffline({ portable, show, clips });
+  } catch (e) {
+    console.error(e);
+    $('notice').textContent = portable
+      ? 'Open Signflow.html from the extracted folder.'
+      : 'Library unavailable. Reconnect and reload Signflow.';
+    $('library').disabled = true;
+  }
 }
+start();

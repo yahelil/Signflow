@@ -103,7 +103,7 @@ export function openLibrary(index, show, select, online, initialQuery = '') {
   function refresh() {
     page = 0;
     for (const button of filters.children) button.setAttribute('aria-pressed', button.textContent === category);
-    onlineButton.hidden = !search.value.trim();
+    onlineButton.hidden = !online || !search.value.trim();
     matches = searchLibrary(index, search.value, category);
     renderPage();
   }

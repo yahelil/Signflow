@@ -1,0 +1,21 @@
+Signflow offline
+
+Extract the entire ZIP first. Double-click Signflow.html and open it in a
+modern browser such as Chrome, Edge or Safari. No installation is needed.
+
+Keep the Media folder beside Signflow.html. Copy the entire Signflow
+folder when moving it to another computer or a USB drive.
+
+This edition includes 2,913 local video clips. Online SignASL search
+is omitted. The credit links open online when you choose to follow them.
+The result uses individual signs and cannot reproduce full ASL grammar.
+
+Source and terms
+Video and stills (ASL Signbank, 2026) by Hochgesang, J. A., Crasborn, O.,
+& Lillo-Martin, D. (2017–2026). ASL Signbank. https://aslsignbank.com
+https://doi.org/10.6084/m9.figshare.9741788
+Trimmed, muted, scaled and re-encoded. Stills extracted for previews.
+CC BY-NC-SA 4.0, personal noncommercial use.
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+The source links for each sign are available under Clips by ASL Signbank.
+DM Sans is under the SIL Open Font License (Media/FONT-LICENSE.txt).

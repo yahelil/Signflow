@@ -2,7 +2,7 @@
 export const MEDIA_CACHE = 'signflow-media-v1';
 export const MAP = 'offline/v1/index.json';
 export const packURL = index => 'offline/v1/' + index;
-export const SHELL_CACHE = 'signflow-shell-v1';
+export const SHELL_CACHE = 'signflow-shell-v2';
 export const SHELL = [
   './', 'app.js', 'player.js', 'icons.js', 'translate.js', 'vocabulary.js', 'library.js',
   'online.js', 'offline.js', 'offline-config.js', 'ranges.js', 'style.css', 'clips.json',

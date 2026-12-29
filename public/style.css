@@ -59,7 +59,7 @@ textarea::placeholder{color:#989db0}
 #badge{display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:9px;background:#07172391;color:white;font-size:13px;letter-spacing:1px;font-weight:680;text-decoration:none;backdrop-filter:blur(12px)}
 #badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#75ebc1}
 #badge:hover{text-decoration:underline}
-#badgeHelp{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#07172391;color:white;font-size:14px;font-weight:700;text-decoration:none;backdrop-filter:blur(12px)}
+#badgeHelp{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1;padding:1px 0 0 1px;background:#07172391;color:white;font-size:14px;font-weight:700;text-decoration:none;backdrop-filter:blur(12px);flex-shrink:0}
 #badgeHelp:hover{background:#071723cc}
 .controls{position:absolute;bottom:0;left:0;right:0;z-index:5;background:linear-gradient(transparent,#01121aab 75%,#02121dc9);padding:40px 23px 16px;pointer-events:none}
 .controls .row{gap:16px}
@@ -240,4 +240,46 @@ dialog:has(#libraryPanel){width:min(750px,94vw)}
 @media(max-width:365px){
   #offline span{display:none}
   #offline svg{width:20px;height:20px}
+}
+.badgeRow {
+  flex-wrap: nowrap;
+  width: max-content;
+}
+#badge {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  max-width: none !important;
+  flex-shrink: 0;
+}
+/* Reorderable panels */
+.workspace {
+  grid-template-columns: 44fr 56fr;
+  align-items: stretch;
+}
+.workspace > [data-panel] {
+  cursor: grab;
+  transition: transform .16s, box-shadow .16s, opacity .16s;
+}
+.workspace > [data-panel]:active {
+  cursor: grabbing;
+}
+.workspace > [data-panel="breakdown"] {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+.workspace > [data-panel].dragging {
+  opacity: .55;
+}
+.workspace > [data-panel].drag-over {
+  outline: 2px dashed var(--blue);
+  outline-offset: 4px;
+}
+/* Keep inputs/controls clickable without dragging */
+.workspace textarea,
+.workspace input,
+.workspace button,
+.workspace a,
+.workspace video,
+.workspace #seek {
+  cursor: auto;
 }

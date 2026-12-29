@@ -371,4 +371,67 @@ async function start() {
     $('library').disabled = true;
   }
 }
+// Drag-and-drop panel reordering (saved in localStorage)
+const ws = document.getElementById('workspace') || document.querySelector('.workspace');
+if (ws) {
+  const ORDER_KEY = 'signflow-panel-order';
+  const applyOrder = order => {
+    for (const id of order) {
+      const el = ws.querySelector(`[data-panel="${id}"]`);
+      if (el) ws.appendChild(el);
+    }
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null');
+    if (Array.isArray(saved) && saved.length === 3) applyOrder(saved);
+  } catch {}
+
+  let dragged = null;
+  ws.addEventListener('dragstart', e => {
+    if (e.target.closest('textarea,input,button,a,#seek')) {
+      e.preventDefault();
+      return;
+    }
+    const panel = e.target.closest('[data-panel]');
+    if (!panel || panel.parentElement !== ws) return;
+    dragged = panel;
+    panel.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', panel.dataset.panel);
+  });
+
+  ws.addEventListener('dragover', e => {
+    const target = e.target.closest('[data-panel]');
+    if (!dragged || !target || target === dragged || target.parentElement !== ws) return;
+    e.preventDefault();
+    target.classList.add('drag-over');
+  });
+
+  ws.addEventListener('dragleave', e => {
+    const target = e.target.closest('[data-panel]');
+    if (target) target.classList.remove('drag-over');
+  });
+
+  ws.addEventListener('drop', e => {
+    const target = e.target.closest('[data-panel]');
+    if (!dragged || !target || target === dragged || target.parentElement !== ws) return;
+    e.preventDefault();
+    target.classList.remove('drag-over');
+
+    // Swap the two panels in DOM order
+    const kids = [...ws.children].filter(el => el.hasAttribute('data-panel'));
+    const i = kids.indexOf(dragged);
+    const j = kids.indexOf(target);
+    [kids[i], kids[j]] = [kids[j], kids[i]];
+    kids.forEach(el => ws.appendChild(el));
+
+    localStorage.setItem(ORDER_KEY, JSON.stringify(kids.map(el => el.dataset.panel)));
+  });
+
+  ws.addEventListener('dragend', () => {
+    if (dragged) dragged.classList.remove('dragging');
+    ws.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    dragged = null;
+  });
+}
 start();

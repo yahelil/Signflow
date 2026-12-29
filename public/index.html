@@ -17,11 +17,11 @@
     <div class="bar">
       <div class="brand"><img src="mark.svg" alt="" width="39" height="39">Signflow</div>
       <nav aria-label="Tools">
-        <button id="library" aria-label="Sign library"><i data-icon="book"></i><span>Sign library</span></button>
+        <button id="help" aria-label="How it works"><i data-icon="help"></i><span>How it works</span></button>
         <button id="history" aria-label="History"><i data-icon="history"></i><span>History</span></button>
         <div class="separator"></div>
-        <button id="help" aria-label="How it works"><i data-icon="help"></i><span>How it works</span></button>
-        <button id="offline" hidden><i data-icon="download"></i><span>Save offline</span></button>
+        <button id="library" aria-label="Sign library"><i data-icon="book"></i><span>Sign library</span></button>
+        <button id="offline" hidden style="display: none !important;"><i data-icon="download"></i><span>Save offline</span></button>
       </nav>
     </div>
   </header>
@@ -31,8 +31,8 @@
       <h1>English to <span>ASL<svg viewBox="0 0 130 14" aria-hidden="true"><path d="M2 10Q55 -5 126 6 Q131 8 127 9 Q66 5 5 14 Q0 14 2 10" fill="currentColor"/></svg></span></h1>
       <p>Type a sentence and watch it in American Sign Language.</p>
     </div>
-    <div class="workspace">
-      <form class="panel editor" id="editor">
+    <div class="workspace" id="workspace">
+      <form class="panel editor" id="editor" data-panel="editor" draggable="true">
         <div class="row">
           <label for="input"><i data-icon="type"></i>English text</label>
           <button type="button" id="clear" class="icon" aria-label="Clear text" title="Clear text"><i data-icon="x"></i></button>
@@ -47,7 +47,7 @@
         </div>
         <button id="translate" type="submit" disabled>Translate<i data-icon="arrow"></i></button>
       </form>
-      <section id="player" aria-label="ASL video player" tabindex="0">
+      <section id="player" aria-label="ASL video player" tabindex="0" data-panel="player" draggable="true">
         <video muted playsinline preload="auto"></video>
         <video muted playsinline preload="auto"></video>
         <img id="poster" src="hello.jpg" alt="Signer demonstrating hello">
@@ -71,20 +71,20 @@
           </div>
         </div>
       </section>
-    </div>
-    <section class="panel breakdown" aria-labelledby="breakdown-title">
-      <div class="row">
-        <h2 id="breakdown-title"><i data-icon="layers"></i>Sign breakdown</h2>
-        <span id="signCount"></span>
-        <div class="scrollTools" hidden>
-          <button id="previous" aria-label="Scroll signs left"><i data-icon="left"></i></button>
-          <button id="next" aria-label="Scroll signs right"><i data-icon="right"></i></button>
+      <section class="panel breakdown" aria-labelledby="breakdown-title" data-panel="breakdown" draggable="true">
+        <div class="row">
+          <h2 id="breakdown-title"><i data-icon="layers"></i>Sign breakdown</h2>
+          <span id="signCount"></span>
+          <div class="scrollTools" hidden>
+            <button id="previous" aria-label="Scroll signs left"><i data-icon="left"></i></button>
+            <button id="next" aria-label="Scroll signs right"><i data-icon="right"></i></button>
+          </div>
+          <button id="loop" aria-label="Loop sequence" role="switch" aria-checked="false"><i data-icon="loop"></i>Loop<span></span></button>
         </div>
-        <button id="loop" aria-label="Loop sequence" role="switch" aria-checked="false"><i data-icon="loop"></i>Loop<span></span></button>
-      </div>
-      <div id="tokens" aria-label="Sign sequence"></div>
-      <p id="details" role="status" hidden></p>
-    </section>
+        <div id="tokens" aria-label="Sign sequence"></div>
+        <p id="details" role="status" hidden></p>
+      </section>
+    </div>
     <footer>
       <p><i data-icon="info"></i><span>Individual clips don’t capture full ASL grammar, facial expressions, or natural transitions.</span></p>
       <button id="sources">Clips by ASL Signbank<i data-icon="external"></i></button>

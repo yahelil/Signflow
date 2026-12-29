@@ -1230,7 +1230,7 @@
     "id": 415
   },
   "BLADE": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "BLADE",
     "id": 3385
   },
@@ -1535,7 +1535,7 @@
     "id": 2134
   },
   "BRAZIL": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "BRAZIL",
     "id": 3126
   },
@@ -2780,7 +2780,7 @@
     "id": 1184
   },
   "CRAZY-ABOUT": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "CRAZY-ABOUT",
     "id": 3163
   },
@@ -2870,7 +2870,7 @@
     "id": 2350
   },
   "CURSE": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "CURSEsym",
     "id": 3367
   },
@@ -3030,7 +3030,7 @@
     "id": 105
   },
   "DENMARK": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "DENMARK",
     "id": 3196
   },
@@ -4040,7 +4040,7 @@
     "id": 835
   },
   "EQUALITY": {
-    "duration": 3.0,
+    "duration": 3,
     "gloss": "EQUALITY",
     "id": 3310
   },
@@ -4865,7 +4865,7 @@
     "id": 734
   },
   "FOOTBALL-BALL": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "FOOTBALL-BALL",
     "id": 2620
   },
@@ -5087,7 +5087,10 @@
   "FREE": {
     "duration": 1.711,
     "gloss": "FREEf",
-    "id": 681
+    "id": 681,
+    "variants": [
+      "FREE-S"
+    ]
   },
   "FREEZE": {
     "duration": 1.836,
@@ -5335,7 +5338,7 @@
     "id": 1879
   },
   "GIBBERISH": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "GIBBERISH",
     "id": 3283
   },
@@ -5630,7 +5633,7 @@
     "id": 1859
   },
   "GREEK": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "GREEK",
     "id": 3276
   },
@@ -5770,7 +5773,7 @@
     "id": 2118
   },
   "HAITI": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "HAITItap",
     "id": 3206
   },
@@ -6065,7 +6068,7 @@
     "id": 3695
   },
   "HIPPIE": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "HIPPIE",
     "id": 3354
   },
@@ -7075,7 +7078,7 @@
     "id": 1688
   },
   "LATVIA": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "LATVIA",
     "id": 3423
   },
@@ -7095,7 +7098,7 @@
     "id": 2593
   },
   "LAWYER": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "LAWYER",
     "id": 2991
   },
@@ -7195,7 +7198,7 @@
     "id": 1677
   },
   "LESOTHO": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "LESOTHO",
     "id": 3480
   },
@@ -9485,7 +9488,7 @@
     "id": 3299
   },
   "PICNIC-CHEST": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "PICNIC-CHEST3",
     "id": 3295
   },
@@ -9535,7 +9538,7 @@
     "id": 3027
   },
   "PILL": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "PILL",
     "id": 3028
   },
@@ -9880,7 +9883,7 @@
     "id": 927
   },
   "PRETEND": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "PRETEND",
     "id": 3112
   },
@@ -10615,7 +10618,7 @@
     "id": 2288
   },
   "RUDE": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "RUDE",
     "id": 3085
   },
@@ -10925,7 +10928,7 @@
     "id": 173
   },
   "SEE-WITNESS": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "SEE-WITNESS",
     "id": 2765
   },
@@ -11070,7 +11073,7 @@
     "id": 2847
   },
   "SEVEN-OF": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "SEVEN-OF",
     "id": 3420
   },
@@ -11995,7 +11998,7 @@
     "id": 1107
   },
   "SRI-LANKA": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "SRI-LANKA",
     "id": 3718
   },
@@ -12270,7 +12273,7 @@
     "id": 2480
   },
   "SUFFERING": {
-    "duration": 3.0,
+    "duration": 3,
     "gloss": "SUFFERING",
     "id": 3259
   },
@@ -12395,7 +12398,7 @@
     "id": 1150
   },
   "SWEAT": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "SWEAT",
     "id": 2260
   },
@@ -12495,7 +12498,7 @@
     "id": 1157
   },
   "TAILSHAPE": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "TAILSHAPE",
     "id": 3139
   },
@@ -13295,7 +13298,7 @@
     "id": 3147
   },
   "TOWEL": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "TOWEL",
     "id": 2361
   },
@@ -13895,7 +13898,7 @@
     "id": 3150
   },
   "VIDEOPHONE": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "VIDEOPHONE",
     "id": 3151
   },
@@ -14135,7 +14138,7 @@
     "id": 817
   },
   "WEIGH": {
-    "duration": 2.0,
+    "duration": 2,
     "gloss": "WEIGHu",
     "id": 2497
   },
@@ -14563,5 +14566,10 @@
     "duration": 2.169,
     "gloss": "ZOOM-OFF",
     "id": 329
+  },
+  "FREE-S": {
+    "id": 4266,
+    "gloss": "Sign for FREE",
+    "duration": 1.5
   }
 }

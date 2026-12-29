@@ -283,3 +283,28 @@ dialog:has(#libraryPanel){width:min(750px,94vw)}
 .workspace #seek {
   cursor: auto;
 }
+.footerLinks {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+  transition: color .16s;
+}
+
+.footerLink svg {
+  width: 15px;
+}
+
+.footerLink:hover {
+  color: var(--blue);
+}

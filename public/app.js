@@ -15,7 +15,7 @@ document.querySelector('.waves').innerHTML = `<svg viewBox="0 0 1440 460" preser
 
 let clips, lastText, lastSingle, result, buttons = [], current, history = [], animation;
 const player = new SequencePlayer($('player'), update);
-const entry = key => 'https://aslsignbank.haskins.yale.edu/dictionary/gloss/' + clips[key].id + '.html';
+const entry = key => 'https://aslsignbank.com/dictionary/gloss/' + clips[key].id + '.html';
 const label = key => key.replace(/^LETTER-([A-Z])$/, '$1');
 const time = t => Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2, '0');
 const makeButton = (text, action) => {
@@ -337,7 +337,7 @@ $('help').onclick = () => {
       : 'For more examples when connected, search the library and choose SignASL online. Only that lookup term is sent to the dictionary. Its embedded videos play separately.'}</p>`);
 };
 $('sources').onclick = () => {
-  show('Clip sources', `<p>Video and stills from <a href="https://aslsignbank.haskins.yale.edu/about/conditions/" target="_blank" rel="noopener">ASL Signbank</a> (ASL Signbank, 2026), an annotation resource. The original recordings were trimmed, muted and re-encoded. Clips, stills and sequences are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> for noncommercial use.</p>
+  show('Clip sources', `<p>Video and stills from <a href="https://aslsignbank.com/about/conditions/" target="_blank" rel="noopener">ASL Signbank</a> (ASL Signbank, 2026), an annotation resource. The original recordings were trimmed, muted and re-encoded. Clips, stills and sequences are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> for noncommercial use.</p>
     <p><strong>Current sequence</strong></p><div class="sourceList"></div>
     <p>Hochgesang, J. A., Crasborn, O., &amp; Lillo-Martin, D. (2017–2026). <em>ASL Signbank.</em> <a href="https://doi.org/10.6084/m9.figshare.9741788" target="_blank" rel="noopener">doi:10.6084/m9.figshare.9741788</a></p>`);
   if (result?.skipped.length) {

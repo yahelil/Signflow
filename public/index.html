@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <title>Signflow — Free English to ASL Sentence Translator & Clip Player</title>
+  <meta name="description" content="Translate English sentences into ASL sign video clips for free. Includes 2,913 offline human-signed videos, sign variants, and a searchable ASL library.">
+  <link rel="canonical" href="https://signflow-bmz.pages.dev/">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <title>Signflow · English to ASL</title>
   <link rel="icon" href="mark.svg">
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -87,7 +89,10 @@
     </div>
     <footer>
       <p><i data-icon="info"></i><span>Individual clips don’t capture full ASL grammar, facial expressions, or natural transitions.</span></p>
-      <button id="sources">Clips by ASL Signbank<i data-icon="external"></i></button>
+      <div class="footerLinks">
+        <button id="sources">Clips by ASL Signbank<i data-icon="external"></i></button>
+        <a class="footerLink" href="https://github.com/yahelil/Signflow" target="_blank" rel="noopener">GitHub<i data-icon="external"></i></a>
+      </div>
     </footer>
   </main>
   <dialog aria-labelledby="dialog-title">

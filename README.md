@@ -2,7 +2,7 @@
 
 A personal, noncommercial English-to-ASL clip player. It includes 2,913 distinct silent videos of human signers (2,147 words, 629 phrases, 111 numbers and 26 letters), thumbnails, a manifest, and a local font. Playback and mapping work offline.
 
-The hosted static version is live at [signflow-bmz.pages.dev](https://www.google.com/search?q=https://signflow-bmz.pages.dev) (deployed to Cloudflare Pages).
+The hosted static version is live at [signflow-bmz.pages.dev](https://signflow-bmz.pages.dev) (deployed to Cloudflare Pages).
 
 ## Use offline
 
@@ -16,7 +16,6 @@ Use Node.js 18+ and a modern browser with H.264 MP4 support. From the folder con
 
 ```sh
 npm start
-
 ```
 
 Open [localhost:3000](http://localhost:3000). No package installation, API key, database or FFmpeg is needed to run the app. The included static server supports byte ranges and listens on all interfaces. Set `PORT` to change its port. The optional SignASL lookup needs the included Node server and internet access. The installable app needs HTTPS or localhost and the server’s offline download routes. Use the portable build to open files directly.
@@ -49,14 +48,14 @@ The online dictionary’s advertised 40,000+ videos include alternate recordings
 
 ## Add vocabulary
 
-1. Choose a public, non-draft teal-background recording whose meaning and reuse terms you have checked. Save the video from its [ASL Signbank entry](https://aslsignbank.haskins.yale.edu/signs/search/). Record the numeric entry ID and exact ID gloss.
+1. Choose a public, non-draft teal-background recording whose meaning and reuse terms you have checked. Save the video from its [ASL Signbank entry](https://aslsignbank.com/signs/search/). Record the numeric entry ID and exact ID gloss.
 2. Add a silent, fast-start H.264 MP4 as `public/clips/KEY.mp4` and a representative JPEG as `public/thumbs/KEY.jpg`. Use uppercase letters and hyphens. The existing videos are 656 × 370. To measure seconds, use `ffprobe -v error -show_entries format=duration -of csv=p=0 public/clips/KEY.mp4`.
 3. Add the key and metadata to `public/clips.json`. An existing example is `"HELLO": {"id": 482, "gloss": "HELLO", "duration": 1.876875}`. The UI builds the source link from the ID. Hyphenated keys such as `HIGH-SCHOOL` automatically match space-separated phrases. Add synonyms to `aliases` or alternative expressions to `phrases` in `public/vocabulary.js`. Update the source attribution and link logic if using another collection.
 4. Run the tests and preview the result in the sign library. Verify the hand movement remains visible through the entire sign.
 
 ## Credits and terms
 
-Videos and derived stills (ASL Signbank, 2026) were obtained from the public entries on [ASL Signbank](https://aslsignbank.haskins.yale.edu/). For example, [HELLO](https://aslsignbank.haskins.yale.edu/dictionary/gloss/482.html) is entry 482. Each manifest ID links in the app to `[https://aslsignbank.haskins.yale.edu/dictionary/gloss/](https://aslsignbank.haskins.yale.edu/dictionary/gloss/){id}.html`. The recordings were trimmed, muted, scaled and re-encoded, with stills extracted for previews. The media and assembled sequences are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Retain attribution, entry links and share-alike terms. See the [source conditions](https://aslsignbank.haskins.yale.edu/about/conditions/). The source does not endorse this app.
+Videos and derived stills (ASL Signbank, 2026) were obtained from the public entries on [ASL Signbank](https://aslsignbank.com/). For example, [HELLO](https://aslsignbank.com/dictionary/gloss/482.html) is entry 482. Each manifest ID links in the app to `https://aslsignbank.com/dictionary/gloss/{id}.html`. The recordings were trimmed, muted, scaled and re-encoded, with stills extracted for previews. The media and assembled sequences are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Retain attribution, entry links and share-alike terms. See the [source conditions](https://aslsignbank.com/about/conditions/). The source does not endorse this app.
 
 Hochgesang, J. A., Crasborn, O., & Lillo-Martin, D. (2017–2026). *ASL Signbank*. [https://aslsignbank.com](https://aslsignbank.com) · [doi:10.6084/m9.figshare.9741788](https://doi.org/10.6084/m9.figshare.9741788).
 

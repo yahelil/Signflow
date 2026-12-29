@@ -2,11 +2,13 @@
 
 A personal, noncommercial English-to-ASL clip player. It includes 2,913 distinct silent videos of human signers (2,147 words, 629 phrases, 111 numbers and 26 letters), thumbnails, a manifest, and a local font. Playback and mapping work offline.
 
+The hosted static version is live at [signflow-bmz.pages.dev](https://www.google.com/search?q=https://signflow-bmz.pages.dev) (deployed to Cloudflare Pages).
+
 ## Use offline
 
 **On a computer**, download the [portable ZIP](https://github.com/simon-levy01/Signflow/archive/refs/tags/offline-v1.1.0.zip) and extract the entire archive. GitHub also lists it as **Source code (zip)** on the [offline release page](https://github.com/simon-levy01/Signflow/releases/tag/offline-v1.1.0). Open **Signflow.html** in a modern browser with H.264 support. Keep the **Media** folder next to it. You can move the entire folder to a USB drive. This edition requires no server or installation and omits SignASL lookup.
 
-**On a phone or tablet**, open the hosted app over HTTPS while online. In Safari choose Share → Add to Home Screen. In Chrome use the menu → Install app or Add to Home screen. Open the new icon, tap **Save offline** (the download icon on narrow screens), then **Save library**. Leave the app open until **Offline ready** appears. You can pause and resume the roughly 320 MB download. Test it in airplane mode before traveling. Clearing site data or running out of space can remove saved files. Use the same installed app or browser profile each time.
+**On a phone or tablet**, open the hosted app over HTTPS while online. In Safari choose Share → Add to Home Screen. In Chrome use the menu → Install app or Add to Home screen. *(Note: the **Save offline** button is currently hidden in the hosted build.)* Test it in airplane mode before traveling. Clearing site data or running out of space can remove saved files. Use the same installed app or browser profile each time.
 
 ## Run from source
 
@@ -14,11 +16,12 @@ Use Node.js 18+ and a modern browser with H.264 MP4 support. From the folder con
 
 ```sh
 npm start
+
 ```
 
 Open [localhost:3000](http://localhost:3000). No package installation, API key, database or FFmpeg is needed to run the app. The included static server supports byte ranges and listens on all interfaces. Set `PORT` to change its port. The optional SignASL lookup needs the included Node server and internet access. The installable app needs HTTPS or localhost and the server’s offline download routes. Use the portable build to open files directly.
 
-Try **We visited a museum two weeks ago.** or **My sister rides a bicycle.** Select Translate or press Ctrl/⌘ + Enter. Select any gloss to play from it. The top-left video label links to the current source entry. **Clips by ASL Signbank** shows all entries for the current sequence. The last 20 translations stay in tab memory until cleared or reloaded. The app makes no external requests during translation or playback.
+Try **We visited a museum two weeks ago.** or **My sister rides a bicycle.** Select Translate or press Ctrl/⌘ + Enter. Clicking a **Try** example plays it and rotates in a new random suggestion. You can also drag and drop the **English text**, **video player**, and **Sign breakdown** panels to reorder them; your layout is saved in `localStorage`. Select any gloss to play from it, and use **⇄ Switch** when a sign has multiple variants. The top-left video label links to the current source entry, and the **?** button beside regular (non-fingerspelled) signs links to [Lifeprint](https://www.lifeprint.com/). **Clips by ASL Signbank** shows all entries for the current sequence. The last 20 translations stay in tab memory until cleared or reloaded. The app makes no external requests during translation or playback.
 
 Run `npm test` to check mapping, fallbacks, search, the online lookup parser, manifest consistency, duplicate media, byte ranges and every packed video and thumbnail. Tests run offline.
 
@@ -38,10 +41,11 @@ The online dictionary’s advertised 40,000+ videos include alternate recordings
 
 ## How it works
 
-- `public/translate.js` normalizes text, expands common contractions, matches the longest available phrase (up to six words) before single words, omits selected function words and handles some inflections. It mostly preserves English order. Uppercase labels are lookup keys. The original Signbank ID gloss can differ.
-- Unknown English words play as individual letters marked **FS**. When a recording exists, numbers like 23 and phrases like “2 weeks ago” play as one sign. Other numbers play digit by digit. Unsupported symbols and unavailable clips are reported. **Sign library** lets you search and play a single clip.
-- `public/player.js` alternates between two muted video elements to preload the next clip. One timeline supports seeking, replay, speed changes and looping. Output is an in-browser sequence, with no MP4 export.
-- ASL Signbank is an annotation resource. Matching glosses cannot resolve every meaning or reproduce ASL grammar, facial expressions, spatial reference or natural transitions. Signers change between clips. Fingerspelling uses separate poses at a deliberate pace. This prototype is unsuitable for interpreting or safety-critical communication.
+* `public/translate.js` normalizes text, expands common contractions, matches the longest available phrase (up to six words) before single words, omits selected function words and handles some inflections. It mostly preserves English order. Uppercase labels are lookup keys. The original Signbank ID gloss can differ.
+* Unknown English words play as individual letters marked **FS**. When a recording exists, numbers like 23 and phrases like “2 weeks ago” play as one sign. Other numbers play digit by digit. Unsupported symbols and unavailable clips are reported. **Sign library** lets you search and play a single clip.
+* `public/player.js` alternates between two muted video elements to preload the next clip. One timeline supports seeking, replay, speed changes and looping. Output is an in-browser sequence, with no MP4 export.
+* `public/app.js` prefers variants from the most common signer in the current sequence, offers **⇄ Switch** when alternate clips exist, and persists drag-and-drop panel order in `localStorage`.
+* ASL Signbank is an annotation resource. Matching glosses cannot resolve every meaning or reproduce ASL grammar, facial expressions, spatial reference or natural transitions. Signers change between clips. Fingerspelling uses separate poses at a deliberate pace. This prototype is unsuitable for interpreting or safety-critical communication.
 
 ## Add vocabulary
 
@@ -52,8 +56,8 @@ The online dictionary’s advertised 40,000+ videos include alternate recordings
 
 ## Credits and terms
 
-Videos and derived stills (ASL Signbank, 2026) were obtained from the public entries on [ASL Signbank](https://aslsignbank.haskins.yale.edu/). For example, [HELLO](https://aslsignbank.haskins.yale.edu/dictionary/gloss/482.html) is entry 482. Each manifest ID links in the app to `https://aslsignbank.haskins.yale.edu/dictionary/gloss/{id}.html`. The recordings were trimmed, muted, scaled and re-encoded, with stills extracted for previews. The media and assembled sequences are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Retain attribution, entry links and share-alike terms. See the [source conditions](https://aslsignbank.haskins.yale.edu/about/conditions/). The source does not endorse this app.
+Videos and derived stills (ASL Signbank, 2026) were obtained from the public entries on [ASL Signbank](https://aslsignbank.haskins.yale.edu/). For example, [HELLO](https://aslsignbank.haskins.yale.edu/dictionary/gloss/482.html) is entry 482. Each manifest ID links in the app to `[https://aslsignbank.haskins.yale.edu/dictionary/gloss/](https://aslsignbank.haskins.yale.edu/dictionary/gloss/){id}.html`. The recordings were trimmed, muted, scaled and re-encoded, with stills extracted for previews. The media and assembled sequences are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Retain attribution, entry links and share-alike terms. See the [source conditions](https://aslsignbank.haskins.yale.edu/about/conditions/). The source does not endorse this app.
 
 Hochgesang, J. A., Crasborn, O., & Lillo-Martin, D. (2017–2026). *ASL Signbank*. [https://aslsignbank.com](https://aslsignbank.com) · [doi:10.6084/m9.figshare.9741788](https://doi.org/10.6084/m9.figshare.9741788).
 
-DM Sans is distributed under the [SIL Open Font License](public/fonts/OFL.txt).
+DM Sans is distributed under the [SIL Open Font License](https://www.google.com/search?q=public/fonts/OFL.txt).

@@ -1,7 +1,7 @@
 import { setupOffline } from './offline.js';
 import { showOnline } from './online.js';
 import { indexLibrary, openLibrary } from './library.js';
-import { translate } from './translate.js';
+import { translate, variantsFor, preferredVariant } from './translate.js';
 import { icon } from './icons.js';
 import { SequencePlayer } from './player.js';
 
@@ -44,7 +44,22 @@ function build(text, play = true, single = null) {
   $('poster').hidden = play || !result.tokens.length;
   strip.replaceChildren();
   current = null;
-  buttons = result.tokens.map(({ key, source, letter }, index) => {
+  const preferredSigner = (() => {
+    const counts = new Map();
+    for (const t of result.tokens) {
+      const s = clips[t.key]?.signer;
+      if (s) counts.set(s, (counts.get(s) || 0) + 1);
+    }
+    let best = null, max = 0;
+    for (const [s, c] of counts) if (c > max) { best = s; max = c; }
+    return best;
+  })();
+  result.tokens = result.tokens.map(token => {
+    const variants = variantsFor(token.key, clips);
+    const chosen = variants.length > 1 ? preferredVariant(variants, preferredSigner, clips) : token.key;
+    return { ...token, key: chosen, variants };
+  });
+  buttons = result.tokens.map(({ key, source, letter, variants }, index) => {
     if (index) strip.insertAdjacentHTML('beforeend', icon('right'));
     const button = makeButton(label(key), () => {
       player.jump(index, 0, true);
@@ -58,7 +73,26 @@ function build(text, play = true, single = null) {
     img.alt = '';
     img.onerror = () => img.hidden = true;
     button.prepend(img);
-    strip.append(button);
+    const wrap = document.createElement('div');
+    wrap.className = 'tokenWrap';
+    wrap.append(button);
+    if (variants.length > 1) {
+      const swap = makeButton('⇄ Switch', e => {
+        e.stopPropagation();
+        const cur = variants.indexOf(result.tokens[index].key);
+        const nextKey = variants[(cur + 1) % variants.length];
+        result.tokens[index] = { ...result.tokens[index], key: nextKey };
+        player.load(result.tokens, clips, true);
+        player.jump(index, 0, true);
+        button.lastChild.textContent = label(variants[0]);
+        img.src = 'thumbs/' + nextKey + '.jpg';
+      });
+      swap.className = 'swapVariant';
+      swap.title = 'Switch sign variant (' + variants.length + ' options)';
+      swap.setAttribute('aria-label', swap.title);
+      wrap.append(swap);
+    }
+    strip.append(wrap);
     return button;
   });
   $('signCount').textContent = buttons.length + (buttons.length === 1 ? ' sign' : ' signs');
@@ -83,7 +117,8 @@ $('next').onclick = () => strip.scrollBy({left:strip.clientWidth*.75, behavior:'
 
 function tick() {
   const seconds = player.elapsed;
-  $('elapsed').textContent = time(player.finished ? Math.max(1, seconds) : seconds);
+  const scaled = seconds / player.rate;
+  $('elapsed').textContent = time(player.finished ? Math.max(1, scaled) : scaled);
   seek.value = seconds;
   seek.style.setProperty('--progress', (seconds / (player.total || 1) * 100) + '%');
   if (player.playing) animation = requestAnimationFrame(tick);
@@ -102,6 +137,12 @@ function update() {
     if (player.playing || player.elapsed > 0 || failed) $('poster').hidden = true;
     $('badge').textContent = item.letter ? 'FS · ' + label(item.key) : item.key;
     $('badge').href = entry(item.key);
+    const helpTerm = !item.letter ? (item.source || label(item.key)).toLowerCase().replace(/[^a-z]/g, '') : '';
+    const badgeHelp = $('badgeHelp');
+    badgeHelp.hidden = !helpTerm;
+    if (helpTerm) {
+      badgeHelp.href = `https://www.lifeprint.com/asl101/pages-signs/${helpTerm[0]}/${helpTerm}.htm`;
+    }
     const active = buttons[player.index];
     if (current !== active) {
       current?.removeAttribute('aria-current');
@@ -136,7 +177,7 @@ function update() {
   $('play').title = player.playing ? 'Pause' : 'Play';
   $('play').setAttribute('aria-label', $('play').title);
   $('surface').setAttribute('aria-label', $('play').title + ' video');
-  $('duration').textContent = time(Math.max(1, player.total));
+  $('duration').textContent = time(Math.max(1, player.total / player.rate));
   seek.max = player.total || 1;
   cancelAnimationFrame(animation);
   tick();
@@ -144,14 +185,53 @@ function update() {
 
 input.oninput = () => { if (player.playing) player.pause(); refreshInput(); };
 input.onkeydown = e => {
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('editor').requestSubmit(); }
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('editor').requestSubmit(); }
 };
 $('editor').onsubmit = e => {
   e.preventDefault();
   if (input.value.trim()) build(input.value, true, input.value === lastText ? lastSingle : null);
 };
 $('clear').onclick = () => { build('', false); input.focus(); };
-document.querySelectorAll('[data-text]').forEach(btn => btn.onclick = () => build(btn.dataset.text));
+const sentencePool = [
+  'Good morning!',
+  'Thank you!',
+  'I love you.',
+  'How are you?',
+  'Nice to meet you.',
+  'What is your name?',
+  'Please help me.',
+  'Have a good day!',
+  'See you later!',
+  'I am sorry.',
+  'Where is the bathroom?',
+  'I understand.'
+];
+function randomTryOption(used) {
+  const pickSentence = Math.random() < 0.5;
+  if (pickSentence) {
+    const available = sentencePool.filter(s => !used.has(s));
+    if (available.length) return available[Math.floor(Math.random() * available.length)];
+  }
+  if (!clips) return null;
+  const keys = Object.keys(clips).filter(k => !k.startsWith('LETTER-'));
+  for (let i = 0; i < 20 && keys.length; i++) {
+    const key = keys[Math.floor(Math.random() * keys.length)];
+    const phrase = key.toLowerCase().replace(/-/g, ' ');
+    const text = phrase[0].toUpperCase() + phrase.slice(1);
+    if (!used.has(text)) return text;
+  }
+  return null;
+}
+document.querySelectorAll('[data-text]').forEach(btn => btn.onclick = () => {
+  const chosen = btn.dataset.text;
+  build(chosen);
+  const used = new Set([...document.querySelectorAll('[data-text]')].map(b => b.dataset.text));
+  const next = randomTryOption(used);
+  if (next) {
+    btn.dataset.text = next;
+    btn.textContent = next.replace(/[.!?]+$/, '');
+  }
+});
 $('play').onclick = $('surface').onclick = () => player.toggle();
 $('replay').onclick = () => player.jump(0, 0, true);
 seek.oninput = () => { $('poster').hidden = true; player.seek(seek.valueAsNumber); };
@@ -170,6 +250,7 @@ for (const speed of [.5, .75, 1, 1.25, 1.5, 2]) {
     $('rate').innerHTML = speed + '×' + icon('down');
     for (const option of $('speeds').children) option.setAttribute('aria-pressed', option === btn);
     rates(false);
+    update();
     $('rate').focus();
   });
   btn.setAttribute('aria-pressed',speed === 1);

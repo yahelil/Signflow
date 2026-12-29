@@ -6,7 +6,7 @@ The hosted static version is live at [signflow-bmz.pages.dev](https://signflow-b
 
 ## Use offline
 
-**On a computer**, download the [portable ZIP](https://github.com/simon-levy01/Signflow/archive/refs/tags/offline-v1.1.0.zip) and extract the entire archive. GitHub also lists it as **Source code (zip)** on the [offline release page](https://github.com/simon-levy01/Signflow/releases/tag/offline-v1.1.0). Open **Signflow.html** in a modern browser with H.264 support. Keep the **Media** folder next to it. You can move the entire folder to a USB drive. This edition requires no server or installation and omits SignASL lookup.
+**On a computer**, download the [portable ZIP](https://github.com/simon-levy01/Signflow/archive/refs/tags/offline-v1.2.0.zip) and extract the entire archive. GitHub also lists it as **Source code (zip)** on the [offline release page](https://github.com/simon-levy01/Signflow/releases/tag/offline-v1.2.0). Open **Signflow.html** in a modern browser with H.264 support. Keep the **Media** folder next to it. You can move the entire folder to a USB drive. This edition requires no server or installation and omits SignASL lookup.
 
 **On a phone or tablet**, open the hosted app over HTTPS while online. In Safari choose Share → Add to Home Screen. In Chrome use the menu → Install app or Add to Home screen. *(Note: the **Save offline** button is currently hidden in the hosted build.)* Test it in airplane mode before traveling. Clearing site data or running out of space can remove saved files. Use the same installed app or browser profile each time.
 

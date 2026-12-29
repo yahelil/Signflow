@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://signflow-bmz.pages.dev/sitemap.xml

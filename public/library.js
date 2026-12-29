@@ -23,7 +23,10 @@ export function indexLibrary(clips) {
     if (!vocab.has(key)) vocab.set(key, []);
     vocab.get(key).push(normalize(name));
   }
-  return Object.keys(clips).sort().map(key => {
+  return Object.keys(clips).sort().filter(key => {
+    const match = key.match(/^(.+)-(\d+|PU)$/);
+    return !(match && Object.hasOwn(clips, match[1]));
+  }).map(key => {
     const name = displayName(key);
     const terms = [normalize(name), ...(vocab.get(key) || []), normalize(clips[key].gloss)];
     return { key, name, terms, group: group(key) };

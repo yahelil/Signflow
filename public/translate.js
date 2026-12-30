@@ -1,4 +1,42 @@
 import { aliases, phrases, numberNames } from './vocabulary.js';
+import englishList from './english-words.json' with { type: 'json' };
+
+const defaultEnglishWords = new Set(englishList);
+
+const variantGroups = [
+  ['LIGHT', 'LIGHT-WEIGHT', 'LIGHT-SHINE'],
+  ['COOL', 'COOL-WEATHER'],
+  ['FALL', 'FALL-DOWN'],
+  ['BIG', 'BIG-SIZE'],
+  ['CLOSE', 'CLOSE-UP'],
+  ['COOK', 'COOK-CHEF'],
+  ['EARLY', 'EARLY-TIME'],
+  ['EYE', 'EYE-TURN'],
+  ['FOOTBALL', 'FOOTBALL-BALL'],
+  ['GO', 'GO-IMPERATIVE'],
+  ['HERE', 'HERE-HERE'],
+  ['HONEY', 'HONEY-NECTAR'],
+  ['HUMAN', 'HUMAN-BEING', 'HUMAN-BEINGS'],
+  ['KITCHEN', 'KITCHEN-ROOM'],
+  ['LONG', 'LONG-TIME', 'LONG-DISTANCE'],
+  ['LOOK', 'LOOK-APPEARANCE'],
+  ['MENTOR', 'MENTOR-PERSON'],
+  ['MODEL', 'MODEL-TYPE'],
+  ['MOUTH', 'MOUTH-TALK'],
+  ['PASS', 'PASS-THROW'],
+  ['PLASTIC', 'PLASTIC-MATERIAL'],
+  ['PURPLE', 'PURPLE-COLOR'],
+  ['RUN', 'RUN-ARMS'],
+  ['SAME', 'SAME-SAME'],
+  ['SEE', 'SEE-SEE', 'SEE-WITNESS'],
+  ['SEIZE', 'SEIZE-GRAB'],
+  ['SHIRT', 'SHIRT-BODY'],
+  ['SHORT', 'SHORT-DISTANCE'],
+  ['SO', 'SO-SO'],
+  ['SWING', 'SWING-ARMS', 'SWING-SEAT'],
+  ['TEXT', 'TEXT-PAGER'],
+  ['BACK', 'BACK-BODY'],
+];
 
 const contractions = {
   "can't": 'can not', cannot: 'can not', "won't": 'will not', "let's": 'let us',
@@ -30,6 +68,8 @@ function roots(word) {
 }
 
 function lookup(word, clips) {
+  if (word === 'what' && Object.hasOwn(clips, 'WHAT-PU')) return 'WHAT-PU';
+
   for (const form of roots(word)) {
     const exact = form.toUpperCase();
     if (Object.hasOwn(clips, exact)) return exact;
@@ -50,26 +90,46 @@ function compound(words, start, clips) {
   }
 }
 
-export function variantsFor(key, clips) {
+function isEnglishPhrase(gloss, englishWords) {
+  const asPhrase = gloss.replace(/-/g, ' ').toLowerCase();
+  if (englishWords.has(asPhrase)) return true;
+
+  const parts = gloss.toLowerCase().split('-');
+  if (parts.length < 2) return true;
+  if (parts.some(p => p.length === 1 || p === 'pu' || /^\d+$/.test(p))) return false;
+  return parts.every(p => englishWords.has(p));
+}
+
+export function variantsFor(key, clips, englishWords = defaultEnglishWords) {
   if (!key || !clips || !Object.hasOwn(clips, key)) return key ? [key] : [];
   const entry = clips[key];
-  const base = key.replace(/-\d+$/, '');
+  const base = key.replace(/(-\d+|-PU)$/, '');
   const list = new Set([key]);
+
   if (Array.isArray(entry.variants)) {
     for (const v of entry.variants) {
       if (typeof v === 'string' && Object.hasOwn(clips, v)) list.add(v);
     }
   }
-  const exact = new RegExp('^' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-(\\d+|PU)$');
-  const related = new RegExp('(^|-)' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(-|$)');
-  const more = [];
+
+  for (const group of variantGroups) {
+    if (group.includes(key) || group.includes(base)) {
+      for (const v of group) {
+        if (Object.hasOwn(clips, v)) list.add(v);
+      }
+    }
+  }
+
+  const prefix = base + '-';
   for (const candidate of Object.keys(clips)) {
     if (candidate === key || list.has(candidate)) continue;
-    if (candidate.startsWith('LETTER-')) continue;
-    if (exact.test(candidate)) list.add(candidate);
-    else if (related.test(candidate)) more.push(candidate);
+    if (candidate !== base && !candidate.startsWith(prefix)) continue;
+
+    if (candidate === base || !isEnglishPhrase(candidate, englishWords)) {
+      list.add(candidate);
+    }
   }
-  for (const candidate of more.sort()) list.add(candidate);
+
   return [...list];
 }
 

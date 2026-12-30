@@ -47,6 +47,28 @@ const infinitives = new Set(('meet learn see eat drink go play help read work wa
   'travel buy make visit write study practice speak sign cook swim drive walk run talk dance ' +
   'understand teach know live get find come stay take give leave try think say ask').split(' '));
 
+const timeGlosses = new Set([
+  'TODAY', 'TOMORROW', 'YESTERDAY', 'NOW', 'LATER', 'BEFORE', 'AFTER', 'SOON',
+  'TONIGHT', 'MORNING', 'AFTERNOON', 'EVENING', 'NIGHT', 'ALWAYS', 'SOMETIMES',
+  'NEVER', 'OFTEN', 'PAST', 'FUTURE', 'WILL', 'RECENTLY', 'EARLY', 'EARLY-TIME', 'LATE',
+  'NEXT-WEEK', 'LAST-WEEK', 'NEXT-YEAR', 'LAST-YEAR', 'EVERY-MORNING',
+  'EVERY-NIGHT', 'EVERY-WEEK', 'EVERY-YEAR', 'ALL-DAY', 'ALL-NIGHT', 'LONG-AGO',
+  'ONE-WEEK-AGO', 'TWO-DAYS-AGO', 'TWO-YEARS-AGO', 'THREE-YEARS-AGO'
+]);
+
+const whGlosses = new Set([
+  'WHO', 'WHAT', 'WHAT-PU', 'WHERE', 'WHEN', 'WHY', 'HOW', 'HOW-MANY', 'WHICH'
+]);
+
+const pastVerbs = new Set([
+  'went', 'did', 'saw', 'ate', 'came', 'made', 'took', 'got', 'gave', 'found',
+  'told', 'knew', 'thought', 'felt', 'left', 'kept', 'ran', 'sat', 'stood',
+  'spoke', 'wrote', 'read', 'bought', 'brought', 'built', 'caught', 'chose',
+  'drank', 'drove', 'fell', 'flew', 'forgot', 'heard', 'held', 'lost', 'met',
+  'paid', 'put', 'said', 'sold', 'sent', 'slept', 'spent', 'taught', 'understood',
+  'won', 'wore'
+]);
+
 function expand(word) {
   if (Object.hasOwn(contractions, word)) return contractions[word].split(' ');
   return word.replace(/n't$/, ' not').replace(/'re$/, ' are').replace(/'ll$/, ' will')
@@ -160,38 +182,117 @@ function applyContextRules(tokens, normalized, clips) {
   }
 }
 
-export function translate(text, clips) {
+function applyAslWordOrder(tokens) {
+  if (tokens.length < 2) return tokens;
+
+  const times = [];
+  const wh = [];
+  const finish = [];
+  const body = [];
+
+  for (const token of tokens) {
+    if (timeGlosses.has(token.key)) times.push(token);
+    else if (whGlosses.has(token.key)) wh.push(token);
+    else if (token.key === 'FINISH') finish.push(token);
+    else body.push(token);
+  }
+
+  // Flip simple "NOT <word>" into "<word> NOT"
+  for (let i = 0; i < body.length - 1; i++) {
+    if (body[i].key === 'NOT') {
+      [body[i], body[i + 1]] = [body[i + 1], body[i]];
+      i++;
+    }
+  }
+
+  // Flip "GO <destination>" into "<destination> GO"
+  for (let i = 0; i < body.length - 1; i++) {
+    if (body[i].key === 'GO') {
+      [body[i], body[i + 1]] = [body[i + 1], body[i]];
+      i++;
+    }
+  }
+
+  return [...times, ...body, ...finish, ...wh];
+}
+
+function getGrammarHints(rawText, tokens) {
+  const hints = [];
+  const isQuestion = rawText.includes('?');
+  const hasWh = tokens.some(t => whGlosses.has(t.key));
+  const startsYesNo = /^\s*(do|does|did|is|are|was|were|can|could|will|would|should|have|has)\b/i.test(rawText);
+
+  if (hasWh) {
+    hints.push('WH-question: furrow eyebrows');
+  } else if (isQuestion || startsYesNo) {
+    hints.push('Yes/No question: raise eyebrows');
+  }
+
+  return hints;
+}
+
+export function translate(text, clips, { aslOrder = true } = {}) {
   const tokens = [], skipped = [], spelled = [], missing = [];
   const normalized = text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
     .replace(/[’‘]/g, "'").replace(/&/g, ' and ');
+  const futureKey = Object.hasOwn(clips, 'WILL') ? 'WILL' : (Object.hasOwn(clips, 'FUTURE') ? 'FUTURE' : null);
 
   // Never combine a phrase across a clause or sentence boundary.
   for (const clause of normalized.split(/[.!?;,:\n]+/)) {
+    const clauseTokens = [];
     const words = (clause.match(/\p{L}+(?:'\p{L}+)*|\p{N}+|\p{S}/gu) || []).flatMap(expand);
     for (let i = 0; i < words.length; i++) {
       const w = words[i];
+      const prev = words[i - 1];
+      const next = words[i + 1];
+
+      // Handle "going to" / "gonna" / "will" future tense marker
+      if (aslOrder && futureKey && (w === 'gonna' || w === 'will' || (w === 'going' && next === 'to'))) {
+        if (!clauseTokens.some(t => timeGlosses.has(t.key))) {
+          clauseTokens.push({ key: futureKey, source: w === 'going' ? 'going to' : w });
+        }
+        if (w === 'going' && next === 'to') i++;
+        continue;
+      }
+
+      // Handle "already" / "done" as FINISH marker
+      if (aslOrder && (w === 'already' || w === 'done') && Object.hasOwn(clips, 'FINISH')) {
+        if (!clauseTokens.some(t => t.key === 'FINISH')) {
+          clauseTokens.push({ key: 'FINISH', source: w });
+        }
+        continue;
+      }
+
       const match = compound(words, i, clips);
       if (match) {
-        tokens.push({ key:match.key, source:match.source });
+        clauseTokens.push({ key: match.key, source: match.source });
         i += match.length - 1;
         continue;
       }
-      if (omitted.has(w) || (w === 'to' && infinitives.has(words[i+1]))) {
+      if (omitted.has(w) || (w === 'to' && (infinitives.has(next) || /^(go|goes|went|going)$/.test(prev)))) {
         skipped.push(w);
         continue;
       }
+      if (aslOrder && (pastVerbs.has(w) || (w.length > 3 && /ed$/.test(w))) && Object.hasOwn(clips, 'PAST')) {
+        if (!clauseTokens.some(t => timeGlosses.has(t.key))) {
+          clauseTokens.push({ key: 'PAST', source: w });
+        }
+      }
       const key = lookup(w, clips);
-      if (key) { tokens.push({key, source:w}); continue; }
+      if (key) { clauseTokens.push({ key, source: w }); continue; }
       const chars = w.replaceAll("'", '').toUpperCase();
       if (/^[A-Z]+$/.test(chars)) spelled.push(chars);
       for (const c of chars) {
         const letter = /^[A-Z]$/.test(c);
         const unit = letter ? 'LETTER-' + c : lookup(c, clips);
-        if (unit && clips[unit]) tokens.push({key:unit, source:w, letter});
+        if (unit && clips[unit]) clauseTokens.push({ key: unit, source: w, letter });
         else missing.push(c);
       }
     }
+    applyContextRules(clauseTokens, clause, clips);
+    tokens.push(...(aslOrder ? applyAslWordOrder(clauseTokens) : clauseTokens));
   }
-  applyContextRules(tokens, normalized, clips);
-  return { tokens, skipped, spelled, missing };
+
+  const hints = aslOrder ? getGrammarHints(text, tokens) : [];
+  return { tokens, skipped, spelled, missing, hints };
 }
